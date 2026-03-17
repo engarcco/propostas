@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCCO - Proposta Executiva - Synaxis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══ Variáveis da Marca ARCCO ═══ */
+:root {
+  --bg: #050505;          
+  --surface: #111111;      
+  --ink: #FFFFFF;         
+  --ink2: #CCCCCC;        
+  --muted: #888888;       
+  --accent: #CFFF04;      
+  --accent-glow: rgba(207, 255, 4, 0.15);
+  --line: rgba(255, 255, 255, 0.1);
+  --title: 'Montserrat', sans-serif;
+  --body: 'Open Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); font-family: var(--body); color: var(--ink); }
+
+/* ═══ Sistema de Slides ═══ */
+#deck { width: 100%; height: 100%; position: relative; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 60px 80px; opacity: 0; transform: translateY(40px); transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1); pointer-events: none; background: var(--bg); overflow-y: auto;}
+.slide.active { opacity: 1; transform: translateY(0); pointer-events: all; }
+.slide.exit { opacity: 0; transform: translateY(-40px); }
+.slide::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 80% 20%, var(--accent-glow) 0%, transparent 40%); }
+
+/* ═══ Layout e Tipografia ═══ */
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; border-bottom: 1px solid var(--line); padding-bottom: 20px;}
+.logo { font-family: var(--title); font-size: 28px; font-weight: 800; letter-spacing: 2px; color: var(--ink); }
+.logo span { color: var(--accent); }
+.client-tag { font-family: var(--title); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--bg); background: var(--accent); padding: 6px 16px; border-radius: 20px; font-weight: 700;}
+
+h1, h2, h3 { font-family: var(--title); font-weight: 700; line-height: 1.2; }
+.huge-title { font-size: 40px; font-size: clamp(40px, 6vw, 64px); letter-spacing: -1px; margin-bottom: 20px; }
+.huge-title span { color: var(--accent); }
+.subtitle { font-size: clamp(15px, 1.8vw, 18px); color: var(--ink2); line-height: 1.7; max-width: 800px; font-weight: 300; }
+.highlight { color: var(--ink); font-weight: 600; }
+
+.split { display: flex; gap: 60px; height: 100%; align-items: center; }
+.split-half { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+/* ═══ Componentes Visuais ═══ */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px; transition: transform 0.3s, border-color 0.3s; }
+.card:hover { border-color: var(--accent); box-shadow: 0 10px 30px var(--accent-glow); }
+.card-title { font-family: var(--title); font-size: 20px; margin-bottom: 15px; color: var(--accent); }
+.card-text { font-size: 15px; line-height: 1.7; color: var(--ink2); }
+
+.list-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+.list-icon { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0; margin-top: 3px;}
+.list-text { font-size: 14px; line-height: 1.6; color: var(--ink2); }
+.list-text strong { font-family: var(--title); font-weight: 700; color: var(--ink); display: block; margin-bottom: 4px; font-size: 16px;}
+
+.value-box { background: var(--surface); border: 1px solid var(--accent); color: var(--ink); padding: 40px; border-radius: 20px; text-align: center; position: relative; overflow: hidden; }
+.value-box::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent); }
+.value-box .price { font-family: var(--title); font-size: 54px; font-weight: 800; letter-spacing: -2px; margin: 10px 0; color: var(--accent); display: flex; justify-content: center; align-items: center; gap: 10px;}
+.input-valor { background: transparent; border: none; border-bottom: 2px solid transparent; color: var(--accent); font-family: var(--title); font-size: 54px; font-weight: 800; width: 200px; text-align: center; outline: none; padding: 0; cursor: default;}
+
+.btn { display: inline-block; padding: 18px 40px; background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: var(--title); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; border-radius: 8px; cursor: pointer; transition: all 0.3s; text-decoration: none; margin-top: 30px;}
+.btn:hover { background: var(--accent); color: var(--bg); box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-3px);}
+
+/* ═══ Navegação Inferior ═══ */
+#nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(10px); padding: 12px 24px; border-radius: 40px; border: 1px solid var(--line); }
+.nav-btn { width: 40px; height: 40px; border-radius: 50%; background: transparent; border: 1px solid var(--muted); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+.nav-btn:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+.dots { display: flex; gap: 10px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); cursor: pointer; transition: 0.3s; }
+.dot.active { width: 24px; border-radius: 4px; background: var(--accent); }
+#prog { position: fixed; top: 0; left: 0; z-index: 200; height: 3px; background: var(--accent); transition: width 0.4s ease; }
+
+/* Grid Prova Social */
+.brands-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 30px; }
+.brand-item { border: 1px solid var(--line); padding: 20px; border-radius: 12px; text-align: center; font-family: var(--title); font-weight: 700; color: var(--ink2); transition: 0.3s; background: rgba(255,255,255,0.02); display: flex; align-items: center; justify-content: center; height: 80px; letter-spacing: 1px;}
+.brand-item:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+/* CORREÇÃO DO EFEITO TYPEWRITER: Não esconde por padrão */
+.tw-word { transition: 0.4s; display: inline-block; }
+
+/* ═══ Sistema de Login e Edição ═══ */
+#adminLock { position: fixed; top: 20px; right: 20px; z-index: 999; font-size: 20px; cursor: pointer; opacity: 0.2; transition: 0.3s; background: var(--surface); padding: 10px; border-radius: 50%; border: 1px solid var(--line); width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;}
+#adminLock:hover { opacity: 1; border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+
+#loginModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 1000; align-items: center; justify-content: center; }
+.login-box { background: var(--surface); padding: 40px; border-radius: 16px; border: 1px solid var(--accent); width: 100%; max-width: 400px; text-align: center; box-shadow: 0 15px 50px rgba(0,0,0,0.5); }
+.login-box h3 { color: var(--accent); margin-bottom: 20px; }
+.login-box input { width: 100%; padding: 15px; margin-bottom: 15px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; font-family: var(--body); font-size: 16px; outline: none;}
+.login-box input:focus { border-color: var(--accent); }
+.login-box button { width: 100%; padding: 15px; background: var(--accent); color: var(--bg); border: none; font-family: var(--title); font-weight: 700; font-size: 16px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+.login-box button:hover { background: #bdf000; }
+.close-modal { color: var(--muted); font-size: 12px; margin-top: 20px; cursor: pointer; text-decoration: underline; }
+
+/* ═══ Barra de Ferramentas de Edição ARCCO ═══ */
+#editorToolbar {
+  display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+  background: var(--surface); padding: 10px 20px; border-radius: 0 0 16px 16px;
+  border: 1px solid var(--accent); border-top: none; z-index: 1000;
+  gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); align-items: center; width: max-content;
+}
+.tool-btn {
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+  padding: 8px 12px; border-radius: 6px; cursor: pointer; font-family: var(--title);
+  font-size: 13px; font-weight: 700; transition: 0.2s; display: flex; align-items: center; gap: 6px;
+}
+.tool-btn:hover { border-color: var(--accent); }
+.color-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+/* Estilo para campos editáveis QUANDO o modo de edição estiver ativo */
+.edit-mode-active [data-editable="true"]:hover {
+    outline: 1px dashed var(--accent);
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    cursor: text;
+}
+.edit-mode-active .input-valor, .edit-mode-active .input-perc {
+    border-bottom: 2px dashed var(--accent);
+    cursor: text;
+}
+.hint-edit { display: none; font-size: 11px; color: var(--accent); text-align: center; margin-top: 10px; font-weight: bold;}
+.edit-mode-active .hint-edit { display: block; }
+
+@media print {
+  body { background: #fff; color: #000; }
+  .slide { position: relative; opacity: 1; transform: none; page-break-after: always; padding: 40px; overflow: visible; background: #fff; height: 100vh;}
+  #nav, #prog, #adminLock, #editorToolbar, .hint-edit, .no-print { display: none !important; }
+  .value-box .input-valor { border-bottom: none !important; }
+  .input-perc { border-bottom: none !important; }
+  .slide::before { display: none; }
+  * { text-shadow: none !important; box-shadow: none !important; }
+}
+
+@media (max-width: 768px) {
+  .slide { padding: 30px 20px; height: auto; min-height: 100vh;}
+  .split { flex-direction: column; gap: 30px; height: auto; padding-bottom: 80px;}
+  .huge-title { font-size: 36px; }
+  .value-box .input-valor { font-size: 40px; width: 150px;}
+  #editorToolbar { flex-wrap: wrap; width: 90%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="position: fixed; top: 0; left: 0; width: 100%; padding: 20px; background: #CFFF04; color: #000; text-align: center; z-index: 9999; font-family: 'Montserrat', sans-serif; font-weight: bold;">
+    ⚠️ Para ver a apresentação interativa, clique no menu do aplicativo e escolha "Abrir no Navegador" (Chrome/Safari).
+  </div>
+</noscript>
+
+<div id="adminLock" class="no-print" title="Acesso Restrito ARCCO">🔒</div>
+
+<div id="loginModal" class="no-print" style="display: none;">
+  <div class="login-box">
+    <h3>Modo Administrador</h3>
+    <input type="text" id="user" placeholder="Usuário">
+    <input type="password" id="pass" placeholder="Senha">
+    <button onclick="fazerLogin()">LIBERAR EDIÇÃO</button>
+    <div class="close-modal" onclick="fecharModal()">Cancelar</div>
+  </div>
+</div>
+
+<div id="editorToolbar" class="no-print" onmousedown="event.preventDefault()" style="display: none;">
+  <span style="font-family: var(--title); font-size: 12px; color: var(--muted);">FORMATAR:</span>
+  <button class="tool-btn" onclick="formatarTexto('bold')"><b>B</b></button>
+  <button class="tool-btn" onclick="formatarTexto('italic')"><i>I</i></button>
+  <div style="width: 1px; height: 20px; background: var(--line); margin: 0 5px;"></div>
+  <button class="tool-btn" onclick="formatarTexto('foreColor', '#CFFF04')"><span class="color-dot" style="background: #CFFF04;"></span> Verde</button>
+  <button class="tool-btn" onclick="formatarTexto('foreColor', '#FFFFFF')"><span class="color-dot" style="background: #FFFFFF;"></span> Branco</button>
+  <button class="tool-btn" onclick="formatarTexto('foreColor', '#888888')"><span class="color-dot" style="background: #888888;"></span> Cinza</button>
+  <div style="width: 1px; height: 20px; background: var(--line); margin: 0 5px;"></div>
+  
+  <label class="tool-btn" style="cursor: pointer;" title="Escolher cor personalizada da marca do cliente">
+    <input type="color" id="customColorPicker" value="#8B5CF6" style="padding:0; border:none; width:20px; height:20px; background:transparent; cursor:pointer;" onchange="formatarTexto('foreColor', this.value)">
+    Cor Livre
+  </label>
+  
+  <div style="width: 1px; height: 20px; background: var(--line); margin: 0 10px;"></div>
+  <button class="tool-btn" onclick="salvarProposta()" style="background: var(--accent); color: var(--bg); border: none;">💾 Salvar Proposta Pronta</button>
+</div>
+
+<div id="prog"></div>
+
+<main id="deck">
+
+  <section class="slide active">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag" data-editable="true" contenteditable="false">CLIENTE: SYNAXIS</div>
+    </header>
+    <div class="split">
+      <div class="split-half">
+        <h1 class="huge-title" id="typewriter" data-editable="true" contenteditable="false">
+          <span class="tw-word">Projeto</span><br>
+          <span class="tw-word">Executivo</span><br>
+          <span class="tw-word" style="color:var(--ink)">de Arquitetura.</span>
+        </h1>
+        <p class="subtitle" style="margin-top:20px;" data-editable="true" contenteditable="false">
+          <div>Saber que a qualidade do nosso trabalho chamou a atenção da sua mãe durante a obra foi um grande reconhecimento para nós.</div><div><br></div><div>Esta proposta apresenta o desenvolvimento do projeto executivo completo da sua nova unidade.</div><div><br></div><div>Mais do que um conjunto de desenhos, trata-se do planejamento técnico que orienta toda a obra — garantindo clareza de execução, previsibilidade de custos e precisão construtiva do início ao fim.</div>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">A VANTAGEM ARCCO</div>
+    </header>
+    <div class="split">
+      <div class="split-half">
+        <h2 class="huge-title" data-editable="true" contenteditable="false">Design de quem<br><span>constrói.</span></h2>
+      </div>
+      <div class="split-half">
+        <div class="card" data-editable="true" contenteditable="false">
+          <div class="card-title">Visão Executiva Real</div>
+          <p class="card-text">Diferente de escritórios que apenas desenham, a <strong class="highlight">ARCCO executa obras</strong>. Nosso projeto executivo já nasce com a visão de quem está no canteiro todos os dias.</p>
+          <br>
+          <p class="card-text">Nós antecipamos os problemas de compatibilização, evitamos desperdício de materiais e criamos soluções técnicas que realmente funcionam na prática, garantindo que o cronograma físico-financeiro da sua obra seja rigorosamente respeitado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">EXCELÊNCIA COMPROVADA</div>
+    </header>
+    <div class="split">
+      <div class="split-half">
+        <h2 class="huge-title" data-editable="true" contenteditable="false">Marcas que<br><span>confiam</span> na<br>nossa entrega.</h2>
+        <p class="subtitle" data-editable="true" contenteditable="false">
+          <div>Atendemos empresas que exigem alto nível de execução, prazos controlados e ambientes preparados para operação real.</div><div><br></div><div>Nossa experiência inclui projetos comerciais onde cada detalhe precisa funcionar perfeitamente desde o primeiro dia de funcionamento.</div>
+        </p>
+      </div>
+      <div class="split-half">
+        <div class="brands-grid" data-editable="true" contenteditable="false">
+          <div class="brand-item">ESTRELABET</div>
+          <div class="brand-item">GRUPO PRIMORE</div>
+          <div class="brand-item">AVANTE ODONTOLOGIA</div>
+          <div class="brand-item">PAAG</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">ESCOPO TÉCNICO (1/2)</div>
+    </header>
+    <h2 class="huge-title" style="font-size: 36px; margin-bottom: 30px;" data-editable="true" contenteditable="false">Engenharia de <span>Precisão</span></h2>
+    <div class="split" style="align-items: flex-start;">
+      <div class="split-half">
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Planta de Demolição e Construção</strong>Definição clara do que será removido e do que será executado, permitindo que a equipe de obra trabalhe com precisão e segurança estrutural.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Layout Definitivo (Fluxo Comercial)</strong>Organização estratégica dos ambientes, considerando fluxo de clientes, ergonomia e funcionamento operacional do espaço.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Infraestrutura Elétrica e Lógica</strong>Posicionamento completo de tomadas, interruptores, rede lógica e alimentação de equipamentos, garantindo operação eficiente e sem improvisos.</div>
+        </div>
+      </div>
+      <div class="split-half">
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Projeto Luminotécnico</strong>Distribuição técnica da iluminação, equilibrando conforto visual, eficiência energética e valorização do ambiente arquitetônico.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Projeto de Forro Metálico (Gradeado)</strong>Detalhamento da estrutura suspensa, níveis, fixações e modulação para garantir execução precisa e acabamento alinhado ao conceito do projeto.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Climatização (Ar Condicionado)</strong>Compatibilização das instalações de ar-condicionado com arquitetura e forro, garantindo desempenho térmico e organização das infraestruturas.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">ESCOPO TÉCNICO (2/2)</div>
+    </header>
+    <h2 class="huge-title" style="font-size: 36px; margin-bottom: 30px;" data-editable="true" contenteditable="false">Detalhamento <span>Construtivo</span></h2>
+    <div class="split" style="align-items: flex-start;">
+      <div class="split-half">
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Paginação de Piso e Revestimentos</strong>Definição da modulação e do ponto de partida do assentamento, garantindo alinhamento visual e redução de recortes desnecessários.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Elevações e Vistas Internas</strong>Detalhamento vertical das paredes, orientando acabamentos, pinturas especiais, revestimentos e painéis decorativos.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Pontos Hidráulicos e Esgoto</strong>Definição dos pontos de água e esgoto para copas, sanitários e equipamentos, com foco em funcionamento eficiente e manutenção futura simplificada.</div>
+        </div>
+      </div>
+      <div class="split-half">
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Detalhamento de Marcenaria</strong>Projeto técnico completo dos móveis sob medida, permitindo orçamento preciso e fabricação sem dúvidas de execução.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Detalhamento de Marmoraria</strong>Especificação detalhada de bancadas e superfícies em pedra, com cortes, encaixes e posicionamento de equipamentos.</div>
+        </div>
+        <div class="list-item" data-editable="true" contenteditable="false">
+          <div class="list-icon">✓</div>
+          <div class="list-text"><strong>Acessibilidade e Sinalização</strong>Verificação de fluxos, larguras e acessos para garantir conforto de uso e atendimento às boas práticas de acessibilidade.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">CRONOGRAMA E ENTREGAS</div>
+    </header>
+    <div class="split">
+      <div class="split-half">
+        <h2 class="huge-title" data-editable="true" contenteditable="false">Agilidade com<br><span>Qualidade.</span></h2>
+        <p class="subtitle" data-editable="true" contenteditable="false">
+          <div>Projetos comerciais exigem agilidade sem comprometer a qualidade técnica.</div><div><span style="font-size: clamp(15px, 1.8vw, 18px);">Nosso processo é organizado em etapas claras para garantir evolução rápida do projeto, mantendo alinhamento constante com o cliente.</span></div>
+        </p>
+      </div>
+      <div class="split-half">
+        <div class="card" data-editable="true" contenteditable="false">
+          <div class="list-item" style="border-bottom: 1px solid var(--line); padding-bottom: 15px;">
+            <div class="list-icon" style="background:transparent; border: 2px solid var(--accent); color:var(--accent);">01</div>
+            <div class="list-text"><strong>Levantamento In Loco e Base</strong>05 dias úteis (Mapeamento completo do estado atual).</div>
+          </div>
+          <div class="list-item" style="border-bottom: 1px solid var(--line); padding-bottom: 15px;">
+            <div class="list-icon" style="background:transparent; border: 2px solid var(--accent); color:var(--accent);">02</div>
+            <div class="list-text"><strong>Apresentação Preliminar (Aprovado)</strong>15 dias úteis (Discussão de layout, pontos e soluções).</div>
+          </div>
+          <div class="list-item" style="margin-bottom:0;">
+            <div class="list-icon" style="background:var(--accent); color:var(--bg);">03</div>
+            <div class="list-text"><strong>Caderno Executivo Final</strong>25 dias úteis após as revisões. (Entrega em PDF e DWG liberados para a obra).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">PROPOSTA COMERCIAL</div>
+    </header>
+    <div class="split">
+      <div class="split-half">
+        <div class="value-box">
+          <div class="desc" style="color:var(--muted); font-size: 14px; margin-bottom: 15px; text-transform: uppercase;">Valor do Investimento</div>
+          <div class="price">R$ <input type="number" class="input-valor" id="baseValue" value="8490" title="Apenas números" readonly="true"></div>
+          <div class="desc" style="color:var(--ink2); font-weight:400; font-size: 14px; margin-top: 5px;" id="textExtenso">(Oito mil e quatrocentos e noventa reais)</div>
+          <div class="hint-edit">Modo de Edição: Clique no valor acima para alterar</div>
+        </div>
+        
+        <div class="card" style="padding: 25px; margin-top: 20px; border-color: var(--accent); background: rgba(207, 255, 4, 0.05);">
+          <h4 style="color:var(--accent); font-family:var(--title); font-size: 18px; margin-bottom: 10px;" data-editable="true" contenteditable="false">🎁 Bônus Exclusivo de Execução</h4>
+          <p style="font-size: 14px; color: var(--ink2); margin-bottom: 15px; line-height: 1.5;" data-editable="true" contenteditable="false">Se a ARCCO for a construtora escolhida para executar a obra, você recebe um cashback do projeto para abater nos custos finais da reforma.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(207, 255, 4, 0.3); padding-top: 15px;">
+            <div>
+              <strong style="color:var(--ink); font-family:var(--title);">Cashback de <input type="number" class="input-perc" id="cashbackPercent" value="20" style="width:40px; background:transparent; border:none; border-bottom:2px solid transparent; color:var(--accent); font-family:var(--title); font-weight:800; font-size:18px; text-align:center; outline:none;" readonly="true">%</strong>
+            </div>
+            <strong style="color:var(--accent); font-family:var(--title); font-size:24px;" id="valCashback">R$&nbsp;1.698,00</strong>
+          </div>
+        </div>
+
+      </div>
+      <div class="split-half">
+        <h3 style="font-size: 24px; margin-bottom: 20px; color: var(--accent);" data-editable="true" contenteditable="false">Formato de Pagamento</h3>
+        <div class="card" style="padding: 25px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid var(--line); padding-bottom: 15px;">
+            <div>
+              <strong style="color:var(--ink); font-family:var(--title);">Sinal (30%)</strong><br>
+              <span style="color:var(--muted); font-size:13px;">No aceite e início dos trabalhos</span>
+            </div>
+            <strong style="color:var(--accent); font-family:var(--title); font-size:18px;" id="valSinal">R$&nbsp;2.547,00</strong>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid var(--line); padding-bottom: 15px;">
+            <div>
+              <strong style="color:var(--ink); font-family:var(--title);">Preliminar (40%)</strong><br>
+              <span style="color:var(--muted); font-size:13px;">Na apresentação do detalhamento</span>
+            </div>
+            <strong style="color:var(--accent); font-family:var(--title); font-size:18px;" id="valPreliminar">R$&nbsp;3.396,00</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between;">
+            <div>
+              <strong style="color:var(--ink); font-family:var(--title);">Entrega (30%)</strong><br>
+              <span style="color:var(--muted); font-size:13px;">Com a entrega do Caderno Final</span>
+            </div>
+            <strong style="color:var(--accent); font-family:var(--title); font-size:18px;" id="valFinal">R$&nbsp;2.547,00</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <header class="top-bar">
+      <div class="logo">ARC<span>CO</span></div>
+      <div class="client-tag">PRÓXIMO PASSO</div>
+    </header>
+    <div class="split" style="text-align: center; justify-content: center;">
+      <div style="max-width: 800px; margin: 0 auto;">
+        <h2 class="huge-title" data-editable="true" contenteditable="false">Vamos construir o<br><span>futuro</span> da <font color="#542aef">Synaxis</font>.</h2>
+        <p class="subtitle" style="margin: 20px auto;" data-editable="true" contenteditable="false">
+          <div>A ARCCO está preparada para transformar esta ideia em uma obra executada com clareza técnica e alto nível de acabamento.</div><div><br></div><div>Se a proposta estiver alinhada com o que você busca, podemos iniciar imediatamente o desenvolvimento do projeto.</div>
+        </p>
+        
+        <a href="https://wa.me/5531988789037?text=Ol%C3%A1%20Andr%C3%A9s!%20Analisamos%20e%20aprovamos%20a%20proposta." class="btn" target="_blank">Aprovar Proposta e Iniciar Projeto</a>
+        
+        <div style="margin-top: 60px; font-family: var(--body); color: var(--ink2); text-align: left; display: inline-block; padding: 20px 40px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.02);" data-editable="true" contenteditable="false">
+          <strong style="font-family: var(--title); color: var(--ink); font-size: 18px;">Andrés Greco</strong><br>
+          <span style="color: var(--muted); font-size: 14px;">Sócio | Comercial &amp; Execução</span><br><br>
+          📞 (31) 98878-9037<br>
+          ✉️ eng.arcco@gmail.com
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav id="nav" class="no-print">
+  <button class="nav-btn" id="prev">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="next">→</button>
+</nav>
+
+<script>
+// Motor de Apresentação
+const slides = document.querySelectorAll('.slide');
+const dotsContainer = document.getElementById('dots');
+const progBar = document.getElementById('prog');
+let currentSlide = 0;
+const totalSlides = slides.length;
+
+// Limpa as bolinhas caso hajam duplicatas e recria corretamente
+dotsContainer.innerHTML = '';
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.classList.add('dot');
+  if (i === 0) dot.classList.add('active');
+  dot.addEventListener('click', () => goToSlide(i));
+  dotsContainer.appendChild(dot);
+});
+const dots = document.querySelectorAll('.dot');
+
+function goToSlide(index) {
+  if (index === currentSlide) return;
+  slides[currentSlide].classList.remove('active');
+  slides[currentSlide].classList.add('exit');
+  const prev = currentSlide;
+  setTimeout(() => { slides[prev].classList.remove('exit'); }, 600);
+  currentSlide = index;
+  slides[currentSlide].classList.add('active');
+  dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  progBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+  if(currentSlide === 0) playTypewriter();
+}
+
+function nextSlide() { if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); }
+function prevSlide() { if (currentSlide > 0) goToSlide(currentSlide - 1); }
+
+document.getElementById('next').addEventListener('click', nextSlide);
+document.getElementById('prev').addEventListener('click', prevSlide);
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.isContentEditable) return; 
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+});
+
+// Suporte para Swipe no Celular (Arrastar para o lado)
+let touchstartX = 0;
+let touchendX = 0;
+document.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  touchendX = e.changedTouches[0].screenX;
+  if (touchendX < touchstartX - 50) nextSlide();
+  if (touchendX > touchstartX + 50) prevSlide();
+});
+
+// Máquina de Escrever Corrigida
+function playTypewriter() {
+  const words = document.querySelectorAll('#typewriter .tw-word');
+  words.forEach(w => {
+    w.style.opacity = '0';
+    w.style.transform = 'translateY(10px)';
+  });
+  let i = 0;
+  function showWord() {
+    if (i < words.length) {
+      words[i].style.opacity = '1';
+      words[i].style.transform = 'translateY(0)';
+      i++;
+      setTimeout(showWord, 200);
+    }
+  }
+  setTimeout(showWord, 400);
+}
+
+// Lógica de Cálculo Dinâmico
+function numeroParaExtenso(valor) {
+  let num = parseFloat(valor).toFixed(2);
+  let reais = parseInt(num.split('.')[0]);
+  if (isNaN(reais) || reais === 0) return "Zero reais";
+
+  function converte(n) {
+      if (n === 0) return "";
+      if (n === 100) return "cem";
+      let u = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+      let d = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+      let c = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+      let res = "";
+      let cent = Math.floor(n / 100), resto = n % 100, dez = Math.floor(resto / 10), uni = resto % 10;
+      if (cent > 0) res += c[cent];
+      if (cent > 0 && resto > 0) res += " e ";
+      if (resto < 20) res += u[resto];
+      else { res += d[dez]; if (uni > 0) res += " e " + u[uni]; }
+      return res;
+  }
+
+  let milhoes = Math.floor(reais / 1000000), milhares = Math.floor((reais % 1000000) / 1000), unidades = reais % 1000;
+  let partes = [];
+  if (milhoes > 0) partes.push(converte(milhoes) + (milhoes === 1 ? " milhão" : " milhões"));
+  if (milhares > 0) partes.push(converte(milhares) + " mil");
+  if (unidades > 0 || (milhoes === 0 && milhares === 0)) partes.push(converte(unidades));
+
+  let extenso = partes.filter(x => x !== "").join(" e ").replace(/^um mil /g, "mil ");
+  if (reais === 1) extenso += " real";
+  else if (extenso.endsWith("milhão") || extenso.endsWith("milhões")) extenso += " de reais";
+  else extenso += " reais";
+
+  return "(" + extenso.charAt(0).toUpperCase() + extenso.slice(1) + ")";
+}
+
+function formatarMoeda(valor) {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+const inputVal = document.getElementById('baseValue');
+const inputCashback = document.getElementById('cashbackPercent');
+
+function atualizarValores() {
+  let val = parseFloat(inputVal.value);
+  if (isNaN(val) || val < 0) val = 0;
+  
+  let pct = parseFloat(inputCashback.value);
+  if (isNaN(pct) || pct < 0) pct = 0;
+
+  document.getElementById('textExtenso').innerText = numeroParaExtenso(val);
+  document.getElementById('valSinal').innerText = formatarMoeda(val * 0.3);
+  document.getElementById('valPreliminar').innerText = formatarMoeda(val * 0.4);
+  document.getElementById('valFinal').innerText = formatarMoeda(val * 0.3);
+  document.getElementById('valCashback').innerText = formatarMoeda(val * (pct / 100));
+}
+
+inputVal.addEventListener('input', atualizarValores);
+inputCashback.addEventListener('input', atualizarValores);
+
+// --- LÓGICA DE LOGIN ARCCO ---
+const lockBtn = document.getElementById('adminLock');
+const modal = document.getElementById('loginModal');
+const toolbar = document.getElementById('editorToolbar');
+
+lockBtn.addEventListener('click', () => {
+  if(document.body.classList.contains('edit-mode-active')) {
+      document.body.classList.remove('edit-mode-active');
+      document.querySelectorAll('[data-editable="true"]').forEach(el => el.setAttribute('contenteditable', 'false'));
+      inputVal.setAttribute('readonly', 'true');
+      inputCashback.setAttribute('readonly', 'true');
+      lockBtn.innerHTML = '🔒';
+      toolbar.style.display = 'none';
+  } else {
+      modal.style.display = 'flex';
+  }
+});
+
+function fecharModal() {
+  modal.style.display = 'none';
+  document.getElementById('user').value = '';
+  document.getElementById('pass').value = '';
+}
+
+function fazerLogin() {
+  const u = document.getElementById('user').value;
+  const p = document.getElementById('pass').value;
+  
+  if(u === 'Arcco' && p === 'Arcco1452*') {
+      fecharModal();
+      document.body.classList.add('edit-mode-active');
+      document.querySelectorAll('[data-editable="true"]').forEach(el => el.setAttribute('contenteditable', 'true'));
+      inputVal.removeAttribute('readonly');
+      inputCashback.removeAttribute('readonly');
+      lockBtn.innerHTML = '🔓';
+      toolbar.style.display = 'flex'; 
+  } else {
+      alert('Credenciais incorretas.');
+  }
+}
+
+function formatarTexto(comando, valor = null) {
+  document.execCommand(comando, false, valor);
+}
+
+// LÓGICA OFICIAL DE EXPORTAÇÃO
+function salvarProposta() {
+  inputVal.setAttribute('value', inputVal.value);
+  inputCashback.setAttribute('value', inputCashback.value);
+
+  let docClone = document.documentElement.cloneNode(true);
+
+  docClone.querySelector('body').classList.remove('edit-mode-active');
+  docClone.querySelector('#editorToolbar').style.display = 'none';
+  docClone.querySelector('#adminLock').innerHTML = '🔒';
+  
+  docClone.querySelectorAll('[data-editable="true"]').forEach(el => el.setAttribute('contenteditable', 'false'));
+  docClone.querySelector('#baseValue').setAttribute('readonly', 'true');
+  docClone.querySelector('#cashbackPercent').setAttribute('readonly', 'true');
+
+  docClone.querySelector('#dots').innerHTML = '';
+
+  let clonedSlides = docClone.querySelectorAll('.slide');
+  clonedSlides.forEach((s, i) => {
+    s.classList.remove('active', 'exit');
+    if(i === 0) s.classList.add('active');
+  });
+  docClone.querySelector('#prog').style.width = (1 / clonedSlides.length * 100) + '%';
+
+  docClone.querySelectorAll('.tw-word').forEach(w => {
+      w.style.opacity = '';
+      w.style.transform = '';
+  });
+
+  let htmlContent = "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n" + docClone.innerHTML + "\n</html>";
+  let blob = new Blob([htmlContent], { type: "text/html" });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a");
+  
+  a.href = url;
+  a.download = "Proposta_ARCCO_Synaxis.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  alert("Proposta Salva!\nO arquivo 'Proposta_ARCCO_Synaxis.html' foi gerado. Mande este arquivo para o cliente.");
+}
+
+// Iniciar
+progBar.style.width = (1 / totalSlides * 100) + '%';
+playTypewriter();
+atualizarValores();
+</script>
+</body>
+</html>
